@@ -1,0 +1,82 @@
+{
+    "repo_path": {
+        "type": "string",
+        "name": "IndexTTS 仓库路径",
+        "hint": "index-tts 官方仓库目录（含 webui.py、.venv、checkpoints 的文件夹），例如 D:\\index-tts",
+        "default": ""
+    },
+    "python_exe": {
+        "type": "string",
+        "name": "Python 可执行文件（可选）",
+        "hint": "留空自动使用仓库 .venv 内的 python；特殊环境可填完整路径",
+        "default": ""
+    },
+    "model_dir": {
+        "type": "string",
+        "name": "模型目录名",
+        "hint": "checkpoints 目录名（相对仓库路径）",
+        "default": "checkpoints"
+    },
+    "voice_audio": {
+        "type": "string",
+        "name": "音色参考音频",
+        "hint": "用于克隆音色的参考音频 wav 绝对路径，例如 D:\\voice\\me.wav。留空则使用仓库 examples 内的示例音色",
+        "default": ""
+    },
+    "language": {
+        "type": "enum",
+        "name": "默认语言",
+        "hint": "ZH=中文 EN=英文 JA=日文 ES=西班牙文 AR=阿拉伯文",
+        "options": ["ZH", "EN", "JA", "ES", "AR"],
+        "default": "ZH"
+    },
+    "emotion_audio": {
+        "type": "string",
+        "name": "情感参考音频（可选）",
+        "hint": "控制情感的参考音频 wav 绝对路径，留空则不指定情感",
+        "default": ""
+    },
+    "emotion_vector": {
+        "type": "string",
+        "name": "情感向量（可选）",
+        "hint": "8 个数字逗号分隔（happy,angry,sad,afraid,disgusted,melancholic,surprised,calm），例如 0,0,0.8,0,0,0,0,0",
+        "default": ""
+    },
+    "emo_alpha": {
+        "type": "float",
+        "name": "情感强度 emo_alpha",
+        "hint": "0.0~1.0，越大情感越明显，建议 0.6",
+        "default": 0.6
+    },
+    "duration_factor": {
+        "type": "float",
+        "name": "语速 duration_factor",
+        "hint": "0.5~2.0，1.0 为正常语速，小于 1 偏快，大于 1 偏慢",
+        "default": 1.0
+    },
+    "use_bf16": {
+        "type": "switch",
+        "name": "低显存模式（BF16）",
+        "hint": "使用 BF16 半精度推理，显存占用更低、速度更快，质量损失极小，建议开启",
+        "default": true
+    },
+    "preload": {
+        "type": "switch",
+        "name": "启动时预热模型",
+        "hint": "开启后插件加载时即加载模型，首次说话响应更快（会占用显存）",
+        "default": true
+    },
+    "record_mode": {
+        "type": "enum",
+        "name": "record 标签模式",
+        "hint": "indextts=只用 IndexTTS；auto=IndexTTS 失败自动回退官方 TTS（默认）；official=直接走官方 TTS（不接管）",
+        "options": ["auto", "indextts", "official"],
+        "default": "auto"
+    },
+    "timeout": {
+        "type": "integer",
+        "name": "合成超时（秒）",
+        "hint": "单次语音合成最大等待时间",
+        "default": 300
+    }
+}
