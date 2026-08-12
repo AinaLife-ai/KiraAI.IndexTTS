@@ -66,13 +66,6 @@
         "hint": "开启后插件加载时即加载模型，首次说话响应更快（会占用显存）",
         "default": true
     },
-    "record_mode": {
-        "type": "enum",
-        "name": "record 标签模式",
-        "hint": "indextts=只用 IndexTTS；auto=IndexTTS 失败自动回退官方 TTS（默认）；official=直接走官方 TTS（不接管）",
-        "options": ["auto", "indextts", "official"],
-        "default": "auto"
-    },
     "timeout": {
         "type": "integer",
         "name": "合成超时（秒）",
