@@ -21,10 +21,11 @@
 
 ## 安装
 
-### 方式一：WebUI 上传安装
+### 方式一：GitHub 下载 ZIP
 
-1. 下载本仓库 `release/KiraAI.IndexTTS.zip`
-2. KiraAI WebUI → 插件管理 → 上传 ZIP 安装 → 启用插件
+1. 打开仓库 [AinaLife-ai/KiraAI.IndexTTS](https://github.com/AinaLife-ai/KiraAI.IndexTTS)，点绿色 **Code** 按钮 → **Download ZIP**
+2. 解压后把整个文件夹（含 `manifest.json`、`main.py`、`schema.json`）放入 KiraAI 的 `data/plugins/` 目录，目录名改为 `kira-index-tts`
+3. 重启 KiraAI 或 WebUI 重载插件，在插件管理里启用
 
 ### 方式二：Git 克隆
 
