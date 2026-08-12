@@ -1,0 +1,16 @@
+{
+    "plugin_id": "kira-index-tts",
+    "display_name": "IndexTTS 语音合成",
+    "version": "1.0.0",
+    "author": "AinaLife",
+    "description": "基于 IndexTTS-2.5 的本地语音克隆合成引擎：注册自定义 <indextts> 标签，并可接管官方 <record> 标签，支持中英日西阿五语、情感克隆与语速控制。需本地部署 index-tts 官方仓库",
+    "tags": ["tts", "voice", "indextts", "record"],
+    "core_version": ">=2.29.0",
+    "repo": "https://github.com/AinaLife-ai/KiraAI.IndexTTS",
+    "locales": {
+        "zh": {
+            "display_name": "IndexTTS 语音合成",
+            "description": "基于 IndexTTS-2.5 的本地语音克隆合成引擎：注册 <indextts> 标签并可接管官方 <record> 标签"
+        }
+    }
+}
