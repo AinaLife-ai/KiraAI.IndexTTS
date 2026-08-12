@@ -3,13 +3,11 @@
 基于 **IndexTTS-2.5** 的本地语音克隆合成引擎插件，为 [KiraAI](https://github.com/xxynet/KiraAI) 提供高质量语音能力：
 
 - 注册自定义 `<indextts>` 标签：直接用 IndexTTS 合成语音
-- **接管官方 `<record>` 标签**：`record_mode` 三档切换
-  - `auto`（默认）：优先 IndexTTS，失败自动回退官方 TTS
-  - `indextts`：只用 IndexTTS
-  - `official`：直接走官方 TTS（等于不接管）
 - 支持中/英/日/西/阿五语、情感克隆（参考音频/情感向量）、语速控制
 - 模型常驻子进程，首次加载后响应快；合成结果带缓存
 - BF16 半精度，8G 显存可跑
+
+> 注意：本插件只注册自定义 `<indextts>` 标签，不接管官方 `<record>` 标签
 
 ## 环境要求
 
@@ -53,16 +51,14 @@ git clone https://github.com/AinaLife-ai/KiraAI.IndexTTS.git kira-index-tts
 | `duration_factor` | 语速 0.5~2.0 | `1.0` |
 | `use_bf16` | BF16 低显存模式 | `true` |
 | `preload` | 启动预热模型 | `true` |
-| `record_mode` | record 标签模式 auto/indextts/official | `auto` |
 | `timeout` | 合成超时（秒） | `300` |
 
 ## 使用
 
-AI 输出 `<record>要朗读的文本</record>` 即自动走 IndexTTS（按 `record_mode`）。
-
-也可用自定义标签，属性更灵活：
+AI 通过自定义标签调用，属性灵活：
 
 ```xml
+<indextts>要朗读的文本</indextts>
 <indextts lang="JA">こんにちは、愛奈麗です</indextts>
 <indextts emo_vector="0,0,0.8,0,0,0,0,0" duration_factor="0.9">这句话带点悲伤情绪、语速稍快</indextts>
 ```
@@ -71,15 +67,15 @@ AI 输出 `<record>要朗读的文本</record>` 即自动走 IndexTTS（按 `rec
 
 ## 原理
 
-插件启动一个常驻子进程（仓库 `.venv` 内的 python），通过 stdin/stdout JSON 行协议通信，模型只加载一次；合成 wav 缓存在 KiraAI `data/temp` 下，相同文本+参数直接命中缓存。标签注册使用 `@register.tag`，KiraAI 会在每次请求时将其注入标签集，同名 `record` 自然覆盖内置实现。
+插件启动一个常驻子进程（仓库 `.venv` 内的 python），通过 stdin/stdout JSON 行协议通信，模型只加载一次；合成 wav 缓存在 KiraAI `data/temp` 下，相同文本+参数直接命中缓存。标签注册使用 `@register.tag`，KiraAI 会在每次请求时将其注入标签集。
 
 ## 常见问题
 
 - **启动日志报 "repo_path 未配置"**：插件配置里填写 index-tts 仓库绝对路径
 - **报 "config.yaml not found"**：模型未下载或 `model_dir` 不对
 - **报 "IndexTTS not initialized"**：初始化失败，看子进程 stderr 日志
-- **想完全用官方 TTS**：`record_mode` 设为 `official`，或直接禁用本插件
+- **想用官方 TTS**：直接用 `<record>` 标签即可，本插件不干涉
 
 ## License
 
-MIT
+GNU Affero General Public License v3.0 (AGPL-3.0)
