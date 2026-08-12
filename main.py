@@ -2,12 +2,8 @@
 """
 AinaLife IndexTTS 语音合成插件 (KiraAI)
 
-基于 IndexTTS-2.5 的本地语音克隆合成引擎，为 KiraAI 提供两个能力：
-  1. 注册自定义 <indextts> 标签：直接用 IndexTTS 合成语音（支持语言/情感/语速属性）
-  2. 接管官方 <record> 标签：通过配置 record_mode 切换
-       - indextts : 只用 IndexTTS 合成
-       - auto     : 优先 IndexTTS，失败自动回退官方 TTS（默认）
-       - official : 直接走官方 TTS（等于不接管）
+基于 IndexTTS-2.5 的本地语音克隆合成引擎，为 KiraAI 提供自定义 <indextts> 标签：
+直接用 IndexTTS 合成语音（支持语言/情感/语速属性），不接管官方 record 标签。
 
 前置条件：本地已部署 index-tts 官方仓库（含 checkpoints 模型与 .venv 依赖）
 """
@@ -23,11 +19,6 @@ from pathlib import Path
 from core.plugin import BasePlugin, register, logger
 from core.chat.message_elements import BaseMessageElement, Record, Text
 from core.utils.path_utils import get_data_path
-
-try:
-    from core.utils.common_utils import text_to_speech as official_text_to_speech
-except Exception:  # pragma: no cover
-    official_text_to_speech = None
 
 
 # ---------------------------------------------------------------------------
@@ -311,10 +302,6 @@ _engine = IndexTTSEngine()
 # ---------------------------------------------------------------------------
 # 标签定义
 # ---------------------------------------------------------------------------
-RECORD_DESC = ("<record>record_text</record> # 用于发送语音，record_text为要发送的语音文本，"
-               "不能和其他msg内标签混用，用户给你发语音或者用户要求你发语音时使用"
-               "（收到语音消息类似这样：[Record voice_message]）")
-
 INDEXTTS_DESC = ("<indextts lang=\"ZH\" emo_alpha=\"0.6\" duration_factor=\"1.0\">要朗读的文本</indextts> "
                  "# 使用本地 IndexTTS 语音克隆引擎合成语音并发送。可选属性："
                  "lang（ZH/EN/JA/ES/AR，默认使用配置语言）、voice（音色参考音频wav绝对路径，临时换音色）、"
@@ -328,22 +315,6 @@ def _record_result(path: str) -> list[BaseMessageElement]:
     return [Record(record=path, name=os.path.basename(path), mime="audio/wav")]
 
 
-async def _official_tts(ctx, value: str) -> list[BaseMessageElement]:
-    """调用官方 TTS provider 合成"""
-    try:
-        tts_client = ctx.provider_mgr.get_default_tts()
-        if not tts_client:
-            logger.error("IndexTTS: 官方 TTS 客户端不可用，请在配置中设置默认 TTS 模型")
-            return [Text(f"<record>{value}</record>")]
-        record = await official_text_to_speech(tts_client, value)
-        if record:
-            return [record]
-        return [Text(f"<record>{value}</record>")]
-    except Exception as e:
-        logger.error("IndexTTS: 官方 TTS 合成失败: %s", e)
-        return [Text(f"<record>{value}</record>")]
-
-
 class KiraIndexTTSPlugin(BasePlugin):
     """IndexTTS 本地语音克隆合成插件"""
 
@@ -354,21 +325,6 @@ class KiraIndexTTSPlugin(BasePlugin):
 
     async def terminate(self):
         await _engine.stop()
-
-    @register.tag(name="record", description=RECORD_DESC)
-    async def handle_record(self, value: str, **kwargs) -> list[BaseMessageElement]:
-        """接管官方 record 标签"""
-        mode = str(self.plugin_cfg.get("record_mode", "auto"))
-        if mode == "official":
-            return await _official_tts(self.ctx, value)
-        try:
-            path = await _engine.synthesize(value)
-            return _record_result(path)
-        except Exception as e:
-            logger.error("IndexTTS record 合成失败: %s", e)
-            if mode == "auto" and official_text_to_speech is not None:
-                return await _official_tts(self.ctx, value)
-            return [Text(f"<record>{value}</record>")]
 
     @register.tag(name="indextts", description=INDEXTTS_DESC)
     async def handle_indextts(self, value: str, **kwargs) -> list[BaseMessageElement]:
